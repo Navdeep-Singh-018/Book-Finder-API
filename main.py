@@ -48,31 +48,33 @@ while True:
     same_author_books = requests.get('https://openlibrary.org/search.json', params= { 
         "q": f'author:"{Author}" AND subject:({genres}) AND NOT title:"{Title}"',
         "fields": "title,author_name,subject",
-        "limit": 2 
+        "limit": 100
     })
-
 
     data = same_author_books.json()
 
-    # print(same_author_books.status_code)
-    for i in range (0, len(data['docs'])):
-        print(f"{data['docs'][i]['title']} by {Author}")
+    same_author_picks = data['docs'][:2]
+    same_genre_rec_number = 5 - len(same_author_picks)
+
+    for book in same_author_picks:
+        print(f"{book['title']} by {Author}")
+
 
 
     same_genre_books = requests.get('https://openlibrary.org/search.json', params= { 
         "q": f'subject:({genres}) AND NOT author:"{Author}"',
         "fields": "title,author_name,subject",
-        "limit": 3
+        "limit": 100
     })
     if same_genre_books.status_code != 200:
-        print("Same-Genre search failed:", same_genre_books.status_code)
+        print("\nSame-Genre search failed:", same_genre_books.status_code)
         print(same_genre_books.text)
         continue
 
     data = same_genre_books.json()
 
-    for i in range (0, len(data['docs'])):
-        print(f"{data['docs'][i]['title']} by {data['docs'][i]['author_name'][0]}")
+    for book in data['docs'][:same_genre_rec_number]:
+        print(f"{book['title']} by {book['author_name'][0]}")
         
     
     print("\n")
